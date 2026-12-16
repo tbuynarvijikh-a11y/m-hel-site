@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="mn"><head><meta charset="utf-8"><title>Монгол хэлний сургалтад зориулсан багшийн веб сайт</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f4ee;--fg:#1d2330;--cd:#fff;--ac:#1f6f5c;--a2:#e4f1ec;--mu:#69707d;--bd:#e0dcd0;--bad:#b3261e;--ok:#1b7a3d;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#14171d;--fg:#e8e9ec;--cd:#1e232c;--ac:#4fc3a1;--a2:#1f3a33;--mu:#9aa1ad;--bd:#2f3541;--bad:#ff8a80;--ok:#6fd98f;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#14171d;--fg:#e8e9ec;--cd:#1e232c;--ac:#4fc3a1;--a2:#1f3a33;--mu:#9aa1ad;--bd:#2f3541;--bad:#ff8a80;--ok:#6fd98f;color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0}body{background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--cd);border-bottom:1px solid var(--bd)}
+header b{flex:1}#bg{border:0;background:none;font-size:26px;color:var(--fg);cursor:pointer;padding:0 6px}
+#dr{position:fixed;top:0;left:0;bottom:0;width:250px;max-width:80%;background:var(--cd);border-right:1px solid var(--bd);transform:translateX(-105%);transition:.2s;z-index:9;padding:calc(20px + env(safe-area-inset-top,0px)) 12px 20px;overflow:auto}#dr.open{transform:none}
+#dr a{display:block;padding:10px 12px;border-radius:10px;cursor:pointer}#dr a.on,#dr a:hover{background:var(--a2);color:var(--ac)}
+main{max-width:860px;margin:0 auto;padding:16px 14px 60px}
+h2{margin:6px 0 12px}.m{color:var(--mu);font-size:14px;margin:4px 0}
+.card{background:var(--cd);border:1px solid var(--bd);border-radius:14px;padding:14px;margin:0 0 12px}
+button,.btn{background:var(--ac);color:#fff;border:0;border-radius:10px;padding:9px 16px;font:inherit;cursor:pointer;margin:2px 4px 2px 0}
+button.g{background:var(--a2);color:var(--ac)}button.d{background:var(--bad);color:#fff}
+input,textarea,select{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:8px 10px;width:100%;margin:4px 0}
+textarea{min-height:90px}.w{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:6px 8px;border-bottom:1px solid var(--bd);text-align:left;vertical-align:middle}
+.gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.av{width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700;color:#fff;margin:0 auto 8px}
+.t{text-align:center}.op{display:block;width:100%;text-align:left;background:var(--bg);color:var(--fg);border:1px solid var(--bd);margin:6px 0}
+.op.s{border-color:var(--ac);background:var(--a2)}.ok{border-color:var(--ok)!important;background:rgba(40,160,80,.18)!important}.no{border-color:var(--bad)!important;background:rgba(220,60,50,.16)!important}
+.bar{height:10px;background:var(--bd);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--bad)}
+.hero{background:linear-gradient(135deg,#1f6f5c,#2d6a9f);color:#fff;text-align:center;padding:28px 16px;border:0}.hero h2{margin:0;font-size:22px;line-height:1.3}
+.fr{background:var(--a2);color:var(--ac);font-weight:600}.me{background:var(--a2);margin-left:auto}.bub{max-width:80%;padding:8px 12px;border-radius:12px;border:1px solid var(--bd);margin:6px 0;background:var(--cd)}
+</style></head><body>
+<header><button id="bg" onclick="$('#dr').classList.toggle('open')" aria-label="Цэс">☰</button><b>Монгол хэлний сургалтын багшийн веб сайт</b><span id="who" class="m"></span></header>
+<nav id="dr"></nav><main id="app"><p class="m">Ачаалж байна…</p></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyAhYtF6gR-AnxKJP2FWtV-nT3sR_24ctew",
+  authDomain: "mongol-helnii-hicheel.firebaseapp.com",
+  projectId: "mongol-helnii-hicheel",
+  storageBucket: "mongol-helnii-hicheel.firebasestorage.app",
+  messagingSenderId: "366768720278",
+  appId: "1:366768720278:web:923e302c06d5017284b5b7",
+  measurementId: "G-E4VLLSMBYM"
+};
+
+let aiMsgs=[],aiBusy=false,aiLid=null,db=null,dbErr='',isT=false,realT=false,gsel=null,mid=null,view='home',arg=null,ed=false,qm=false,qa={},dirty=false;
+const S={students:[],lessons:[],att:[],res:[],msgs:[],ann:[],exams:[],cfg:{}};
+const $=s=>document.querySelector(s),E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const sha=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('8a:'+s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+const tod=()=>new Date().toLocaleDateString('sv'),rid=()=>Math.random().toString(36).slice(2,9);
+const DAYS=['Даваа','Мягмар','Лхагва','Пүрэв','Баасан'],TM=['08:00','08:55','09:50','10:55','11:50','12:45'],ST=['Ирсэн','Хоцорсон','Чөлөөтэй','Тасалсан'];
+const DG=['Монгол хэл','Математик','Сул цаг','Англи хэл','Физик','Биеийн тамир','Уран зохиол','Түүх','Монгол хэл','Сул цаг','Хими','Мэдээлэл зүй','Математик','Монгол хэл','Англи хэл','Биологи','Сул цаг','Урлаг','Монгол хэл','Физик','Газарзүй','Математик','Уран зохиол','Сул цаг','Англи хэл','Монгол хэл','Түүх','Хими','Биеийн тамир','Ангийн цаг'];
+const cur=()=>S.students.find(x=>x.id===mid),sch=()=>(S.cfg.sched&&S.cfg.sched.g)||DG;
+const col=i=>['#1f6f5c','#b5651d','#5b4b9a','#2d6a9f','#a33a5b','#7a8a1f'][i%6];
+const set=(p,o)=>db.doc(p).set(o),up=(p,o)=>db.doc(p).update(o);
+const card=h=>`<div class=card>${h}</div>`;
+const myRes=l=>S.res.find(r=>r.id===mid+'_'+l);
+
+(async()=>{
+ try{
+  if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
+  db=firebase.firestore();
+ }catch(e){dbErr=e.message||String(e)}
+ try{
+  const savedT=sessionStorage.getItem('t8a');
+  if(savedT==='1'){isT=true;realT=true}
+  mid=sessionStorage.getItem('u8a');
+  if(realT)mid=null;
+ }catch(e){}
+ if(db){
+  ['students','lessons','att','res','msgs','ann','exams'].forEach(n=>db.collection(n).onSnapshot(s=>{S[n]=s.docs.map(d=>({id:d.id,...d.data()}));render()},err=>{dbErr=err.message;render()}));
+  db.collection('cfg').onSnapshot(s=>{S.cfg={};s.docs.forEach(d=>S.cfg[d.id]=d.data());render()},err=>{dbErr=err.message;render()});
+ }
+ if(location.hash==='#irts')view='att';
+ render();
+})();
+
+document.addEventListener('focusout',()=>setTimeout(()=>{if(dirty&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))render()},60));
+function go(v,a){view=v;arg=a==null?null:a;ed=false;qm=false;qa={};$('#dr').classList.remove('open');render();scrollTo(0,0)}
+function render(){
+ const a=document.activeElement;let keep=null;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)){if(a.id)keep={id:a.id,v:a.value,s:a.selectionStart};else{dirty=true;return}}dirty=false;
+ const m=cur(),T=[['home','🏠 Нүүр'],['tch','🎓 Багшийн булан'],['class','👥 Ангийн булан'],['les','📖 Хичээл'],['ai','🤖 AI туслах'],['att','✅ Ирц · QR'],['gr','📊 Дүн'],['sch','🗓 Хуваарь'],['exam','📝 Шалгалтын хуваарь'],['ann','📢 Зар зарлал'],['chat','💬 Чат']];
+ if(isT)T.push(['adm','⚙️ Удирдлага']);
+ let h;
+ if(!db)h=card(`<b>Firebase холбогдсонгүй</b><p class=m>${E(dbErr||'Тохиргоогоо шалгана уу.')}</p>`);
+ else if(!isT&&!m)h=vLogin();
+ else h=({home:vHome,ai:vAi,tch:vTch,ann:vAnn,exam:vExam,class:vClass,les:vLes,att:vAtt,gr:vGr,sch:vSch,chat:vChat,adm:vAdm}[view]||vHome)();
+ $('#dr').innerHTML=(isT||m?T.map(t=>`<a class="${view===t[0]?'on':''}" onclick="go('${t[0]}')">${t[1]}</a>`).join('')+(m||realT?`<a onclick="out()">${m&&realT?'↩ Багшийн эрх рүү буцах':'🚪 Гарах'}</a>`:''):'');
+ $('#who').textContent=isT?'Багш':(m?(realT?'👁 ':'')+m.name:'');
+ $('#app').innerHTML=h;if(keep){const e=document.getElementById(keep.id);if(e){e.value=keep.v;e.focus();try{e.setSelectionRange(keep.s,keep.s)}catch(_){}}}
+ const q=$('#qr');if(q&&window.QRCode){const u=(S.cfg.site&&S.cfg.site.url)||(location.origin+location.pathname);if(u)new QRCode(q,{text:u+'#irts',width:170,height:170})}
+}
+function out(){mid=null;isT=false;realT=false;try{sessionStorage.removeItem('u8a');sessionStorage.removeItem('t8a')}catch(e){}go('home')}
+function asS(id){isT=false;mid=id;go('home')}
+function vLogin(){return HERO+card(`<h2>Нэвтрэх</h2><p class=m>Сурагч нэр, нууц үгээ оруулна уу эсвэл багшаар нэвтэрнэ үү.</p><input id=lu placeholder="Сурагчийн нэвтрэх нэр" autocapitalize=off><input id=lp type=password placeholder="Нууц үг"><button onclick="login()">Сурагчаар нэвтрэх</button><p id=le class=m style="color:var(--bad)"></p><hr style="border:0;border-top:1px solid var(--bd);margin:14px 0"><b>Багшийн нэвтрэлт</b><input id=tp type=password placeholder="Багшийн нууц үг (анхных: bagsh123)"><button class=g onclick="loginT()">Багшаар нэвтрэх</button><p id=te class=m style="color:var(--bad)"></p>`)}
+async function login(){const u=$('#lu').value.trim().toLowerCase(),h=await sha($('#lp').value),s=S.students.find(x=>x.user===u&&x.h===h);
+ if(!s){$('#le').textContent='Нэр эсвэл нууц үг буруу байна.';return}mid=s.id;try{sessionStorage.setItem('u8a',mid)}catch(e){}view=location.hash==='#irts'?'att':'home';render()}
+async function loginT(){const p=$('#tp').value,th=(S.cfg.teacher&&S.cfg.teacher.pinHash)||(await sha('bagsh123'));
+ if(await sha(p)!==th){$('#te').textContent='Багшийн нууц үг буруу байна.';return}isT=true;realT=true;mid=null;try{sessionStorage.setItem('t8a','1');sessionStorage.removeItem('u8a')}catch(e){}go('home')}
+function vHome(){const m=cur(),d=new Date().getDay(),di=d>=1&&d<=5?d-1:-1,g=sch();
+ return HERO+`<h2>Сайн байна уу, ${E(isT?'багш Т.Буян-Арвижих':m.name)}! 👋</h2><p class=m>${tod()}</p>`+
+ card(`<b>Өнөөдрийн хуваарь</b>`+(di<0?'<p>Амралтын өдөр 🎉</p>':`<table>${g.slice(di*6,di*6+6).map((c,i)=>`<tr class="${c==='Сул цаг'?'fr':''}"><td>${TM[i]}</td><td>${E(c)}</td></tr>`).join('')}</table>`))+
+ (S.ann.length?card(`<b>📢 Сүүлийн зар</b><p>${E(S.ann.slice().sort((a,b)=>b.ts-a.ts)[0].t)}</p><a style=cursor:pointer;color:var(--ac) onclick="go('ann')">Бүгдийг харах</a>`):'')+card(`<b>Хичээлүүд</b>${S.lessons.map(l=>`<p><a style=cursor:pointer;color:var(--ac) onclick="go('les','${l.id}')">${E(l.title)}</a></p>`).join('')||'<p class=m>Одоогоор хичээл алга.</p>'}`)}
+function vClass(){const m=cur();
+ return `<h2>Ангийн булан · 8а</h2><div class=gr>${S.students.sort((a,b)=>a.name.localeCompare(b.name)).map((s,i)=>`<div class="card t"><div class=av style="background:${col(i)}">${E(s.name[0])}</div><b>${E(s.name)}</b><p class=m>${E(s.bio||'—')}</p></div>`).join('')}</div>`+
+ (m?card(`<b>Миний мэдээлэл</b><input id=bi placeholder="Өөрийн тухай (хоббигоо, мөрөөдөл...)" value="${E(m.bio)}"><input id=np type=password placeholder="Шинэ нууц үг (хэрэв солих бол)"><button onclick="saveMe()">Хадгалах</button>`):'')}
+async function saveMe(){const o={bio:$('#bi').value.slice(0,120)},p=$('#np').value;if(p.length>=4)o.h=await sha(p);await up('students/'+mid,o)}
+function vLes(){
+ if(arg==null){const gg=gsel||(cur()&&cur().g)||8;return `<h2>Хичээлүүд</h2><div>${[7,8,9,10,11,12].map(x=>`<button class="${x===gg?'':'g'}" onclick="gsel=${x};render()">${x}-р анги</button>`).join('')}</div>`+(S.lessons.filter(l=>(l.g||8)===gg).sort((a,b)=>(a.ord||0)-(b.ord||0)).map(l=>{const r=myRes(l.id);return `<div class=card style=cursor:pointer onclick="go('les','${l.id}')"><b>${E(l.title)}</b><p class=m>${(l.quiz||[]).length} асуулттай сорил${r?' · Миний дүн: '+r.score+'/'+r.n:''}</p></div>`}).join('')||'<p class=m>Хичээл алга.</p>')+(isT?`<button onclick="view='les';arg='new';ed=true;render()">+ Шинэ хичээл</button>`:'')}
+ const l=S.lessons.find(x=>x.id===arg)||{title:'',theory:'',ex:'',src:'',quiz:[]};
+ if(ed&&isT)return card(`<h2>${arg==='new'?'Шинэ хичээл':'Хичээл засах'}</h2><select id=fg>${[7,8,9,10,11,12].map(x=>`<option value=${x} ${(l.g\vert{}\vert{}gsel\vert{}\vert{}8)===x?'selected':''}>${x}-р анги</option>`).join('')}</select><input id=ft placeholder="Гарчиг" value="${E(l.title)}"><textarea id=fh placeholder="Онол (догол мөрийг хоосон мөрөөр ялгана)" style="min-height:170px">${E(l.theory)}</textarea><textarea id=fe placeholder="Жишээ, дасгал (мөр бүр тусдаа)">${E(l.ex)}</textarea><input id=fs placeholder="Эх сурвалж (ном, цахим хаяг)" value="${E(l.src)}"><textarea id=fq placeholder="Сорил: Асуулт | вариант1 | вариант2 | вариант3 | вариант4 | зөв хариултын дугаар (мөр бүр нэг асуулт)" style="min-height:140px">${E((l.quiz||[]).map(q=>q.q+' | '+q.o.join(' | ')+' | '+(q.a+1)).join('\n'))}</textarea><button onclick="saveL()">Хадгалах</button><button class=g onclick="ed=false;render()">Болих</button>${arg!=='new'?`<button class=d onclick="delL()">Устгах</button>`:''}`);
+ const qz=l.quiz||[],r=myRes(l.id);
+ let h=`<button class=g onclick="go('les')">← Буцах</button><button class=g onclick="aiLid='${l.id}';aiMsgs=[];go('ai')">🤖 AI-аас асуух</button><h2>${E(l.title)}</h2>`;
+ if(qm&&!isT){return h+`<p class=m>Нэг асуултад нэг хариулт сонгоно уу.</p>`+qz.map((q,i)=>card(`<b>${i+1}. ${E(q.q)}</b>`+q.o.map((o,j)=>`<button class="op ${qa[i]===j?'s':''}" onclick="qa[${i}]=${j};render()">${E(o)}</button>`).join(''))).join('')+`<button onclick="sendQ()">Илгээх</button>`}
+ h+=card(l.theory.split(/\n\s*\n/).map(p=>`<p>${E(p)}</p>`).join(''));
+ if(l.ex)h+=card(`<b>Жишээ, дасгал</b>`+l.ex.split('\n').filter(x=>x.trim()).map(x=>`<p>• ${E(x)}</p>`).join(''));
+ if(l.src)h+=`<p class=m>Эх сурвалж: ${E(l.src)}</p>`;
+ if(isT){const rs=S.res.filter(x=>x.lid===l.id);h+=`<button class=g onclick="ed=true;render()">✏️ Засах</button>`+card(`<b>Сорилын шинжилгээ</b> <span class=m>(${rs.length} сурагч өгсөн)</span>`+qz.map((q,i)=>{const w=rs.filter(x=>x.ans&&x.ans[i]!==q.a).length,p=rs.length?Math.round(w/rs.length*100):0;return `<p>${i+1}. ${E(q.q)} — <b>${p}%</b> алдсан</p><div class=bar><i style="width:${p}%"></i></div>`}).join(''))}
+ else if(qz.length){h+=`<button onclick="qa={};qm=true;render()">${r?'Дахин өгөх':'Сорил өгөх'}</button>`;
+  if(r)h+=card(`<b>Миний сорил: ${r.score}/${r.n}</b>`)+qz.map((q,i)=>card(`<b>${i+1}. ${E(q.q)}</b>`+q.o.map((o,j)=>`<div class="op ${j===q.a?'ok':(r.ans[i]===j?'no':'')}">${E(o)}${j===q.a?' ✔':(r.ans[i]===j?' ✘':'')}</div>`).join(''))).join('')}
+ return h}
+async function sendQ(){const l=S.lessons.find(x=>x.id===arg),n=l.quiz.length,ans=l.quiz.map((_,i)=>qa[i]==null?-1:qa[i]);
+ await set('res/'+mid+'_'+l.id,{sid:mid,lid:l.id,n,ans,score:ans.filter((a,i)=>a===l.quiz[i].a).length,ts:Date.now()});qm=false;render()}
+async function saveL(){const quiz=$('#fq').value.split('\n').map(s=>s.split('|').map(x=>x.trim())).filter(p=>p.length>=4).map(p=>({q:p[0],o:p.slice(1,-1),a:(parseInt(p[p.length-1])||1)-1})),id=arg==='new'?'l'+rid():arg;
+ await set('lessons/'+id,{g:+$('#fg').value,title:$('#ft').value.trim()\vert{}\vert{}'Нэргүй хичээл',theory:$('#fh').value,ex:$('#fe').value,src:$('#fs').value,quiz
